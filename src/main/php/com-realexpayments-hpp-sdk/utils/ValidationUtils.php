@@ -8,7 +8,6 @@ use com\realexpayments\hpp\sdk\domain\HppRequest;
 use com\realexpayments\hpp\sdk\domain\HppResponse;
 use com\realexpayments\hpp\sdk\RealexValidationException;
 use com\realexpayments\hpp\sdk\RXPLogger;
-use Doctrine\Common\Annotations\AnnotationRegistry;
 use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -38,7 +37,7 @@ class ValidationUtils {
 	 * @param HppRequest|HppResponse $hppRequest
 	 */
 	public static function validate( HppRequest $hppRequest ) {
-		self::Initialise();
+		self::initialise();
 
 		$violations = self::$validator->validate( $hppRequest );
 
@@ -62,37 +61,24 @@ class ValidationUtils {
 
 	}
 
-	private static function Initialise() {
-		if ( self::$initialised ) {
-			return;
-		}
+    private static function initialise(): void
+    {
+        if (self::$initialised) {
+            return;
+        }
 
-		$file   = self::getVendorFile();
-		$loader = require $file;
+        $builder = Validation::createValidatorBuilder();
+        if (method_exists($builder, 'enableAttributeMapping')) {
+            $builder->enableAttributeMapping();
+        } else {
+            // Symfony 5.4 loads attributes through this method. True skips Doctrine annotations.
+            $builder->enableAnnotationMapping(true);
+        }
 
-		AnnotationRegistry::registerLoader( array( $loader, 'loadClass' ) );
-
-		self::$logger = RXPLogger::getLogger();
-
-		self::$validator = Validation::createValidatorBuilder()
-		                             ->enableAnnotationMapping()
-		                             ->getValidator();
-
-		self::$initialised = true;
-	}
-
-	private static function getVendorFile() {
-		$vendor_dir = __DIR__ . "/../../../../../vendor";
-		$file       = $vendor_dir . '/autoload.php';
-
-
-		if ( ! file_exists( $file ) ) {
-			$vendor_dir = __DIR__ . "/../../../../../../../../vendor";
-			$file       = $vendor_dir . '/autoload.php';
-		}
-
-		return $file;
-	}
+        self::$logger = RXPLogger::getLogger();
+        self::$validator = $builder->getValidator();
+        self::$initialised = true;
+    }
 
 	/**
 	 * Method validates HPP response hash.
@@ -101,7 +87,7 @@ class ValidationUtils {
 	 * @param string $secret
 	 */
 	public static function validateResponse( HppResponse $hppResponse, $secret ) {
-		self::Initialise();
+		self::initialise();
 
 		if ( ! $hppResponse->isHashValid( $secret ) ) {
 			self::$logger->error( "HppResponse contains an invalid security hash." );
