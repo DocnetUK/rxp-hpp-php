@@ -25,7 +25,7 @@ class SupplementaryDataPatternValidator extends ConstraintValidator {
 	 *
 	 * @api
 	 */
-	public function validate( $hppRequest, Constraint $constraint ) {
+	public function validate(mixed $hppRequest, Constraint $constraint): void {
 
 
 		foreach ( $hppRequest->getSupplementaryData() as $supplementaryData ) {

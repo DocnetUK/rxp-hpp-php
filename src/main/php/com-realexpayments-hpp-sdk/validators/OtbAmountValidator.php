@@ -28,7 +28,7 @@ class OtbAmountValidator extends ConstraintValidator
      *
      * @api
      */
-    public function validate($hppRequest, Constraint $constraint)
+    public function validate(mixed $hppRequest, Constraint $constraint): void
     {
 
         //if validate card only flag is true (1), then ensure the amount is set to 0

@@ -3,6 +3,7 @@
 namespace com\realexpayments\hpp\sdk\validators;
 
 
+use Attribute;
 use Symfony\Component\Validator\Constraint;
 
 /**
@@ -10,8 +11,8 @@ use Symfony\Component\Validator\Constraint;
  * For OTB transactions the validate card only flag is set to 1.
  *
  * @author vicpada
- * @Annotation
  */
+#[Attribute(Attribute::TARGET_CLASS)]
 class OtbAmount extends Constraint
 {
     public $message = ValidationMessages::hppRequest_amount_otb;
@@ -20,12 +21,12 @@ class OtbAmount extends Constraint
     /**
      * @inheritdoc
      */
-    public function validatedBy()
+    public function validatedBy(): string
     {
         return get_class($this) . 'Validator';
     }
 
-    public function getTargets()
+    public function getTargets(): string
     {
         return self::CLASS_CONSTRAINT;
     }
